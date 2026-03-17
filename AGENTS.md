@@ -99,6 +99,31 @@ The waterfall chart requires `retain_intermediate_calculation_columns=True` and 
 - **requirements.txt**: Update via `pip freeze > requirements.txt` after installing new packages
 - **Data**: For small datasets, generate inline in notebooks. For larger ones, save to a `data/` directory.
 
+### Evaluation Pattern
+When evaluating clustering results against ground truth, Splink's clustering output passes through all original columns — including the `cluster` ground truth column. Use rename, not merge:
+```python
+# CORRECT — rename columns already present in clustering output
+eval_df = clusters_df.rename(columns={'cluster': 'true_entity', 'cluster_id': 'predicted_cluster'})
+
+# WRONG — merging creates cluster_x / cluster_y duplicates
+eval_df = clusters_df.merge(df[['unique_id', 'cluster']], on='unique_id')
+```
+
+### Training Tips
+- Use `fix_u_probabilities=False` in EM for more accurate estimates when the dataset is large enough
+- Use `max_pairs=1e8` for u estimation on larger datasets for better coverage
+- For custom SQL-based blocking: `from splink import BlockingRule`
+
+## Notebook Inventory
+
+| Notebook | Focus | Dataset |
+|----------|-------|---------|
+| `01_getting_started` | Full pipeline overview: ER concepts, Fellegi-Sunter, blocking, training, prediction, clustering, evaluation | `fake_1000` |
+| `02_comparison_functions` | String distance functions, specialized comparisons, impact on accuracy | `fake_1000` |
+| `03_blocking_strategies` | Blocking rule types, measuring recall, derived column blocking, accuracy comparison | `fake_1000` |
+| `04_scaling_up` | Working at realistic scale, blocking importance, performance tips | `historical_50k` |
+| `05_linking_datasets` | `link_only` vs `link_and_dedupe` vs `dedupe_only` modes | `fake_1000` (split) |
+
 ## When Adding New Notebooks
 
 - Start with a markdown cell explaining what the notebook covers and why

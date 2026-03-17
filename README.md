@@ -25,7 +25,11 @@ Adjust the version number (`3.13`) to match your Python installation.
 
 | Notebook | Topics |
 |----------|--------|
-| `01_getting_started.ipynb` | Full pipeline: data prep, model config, blocking, training, prediction, clustering, evaluation |
+| `01_getting_started.ipynb` | Full pipeline: entity resolution concepts, Fellegi-Sunter model, blocking, training, prediction, clustering, evaluation |
+| `02_comparison_functions.ipynb` | String distance functions (JaroWinkler, Levenshtein, Damerau), specialized comparisons (dates, emails, names), impact on accuracy |
+| `03_blocking_strategies.ipynb` | Blocking rule types, measuring blocking quality/recall, derived column blocking, accuracy comparison |
+| `04_scaling_up.ipynb` | Working with `historical_50k` (50K records), blocking at scale, performance tips |
+| `05_linking_datasets.ipynb` | `link_only` vs `link_and_dedupe` vs `dedupe_only`, linking two separate datasets |
 
 ## Key Concepts
 
@@ -49,6 +53,10 @@ Adjust the version number (`3.13`) to match your Python installation.
 ├── AGENTS.md              # Detailed agent guidance and domain context
 ├── memory/                # Learnings, context, and notes accumulated over time
 ├── 01_getting_started.ipynb
+├── 02_comparison_functions.ipynb
+├── 03_blocking_strategies.ipynb
+├── 04_scaling_up.ipynb
+├── 05_linking_datasets.ipynb
 ├── requirements.txt
 └── README.md
 ```
