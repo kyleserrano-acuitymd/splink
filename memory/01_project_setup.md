@@ -31,9 +31,24 @@ Covers the full pipeline with explanatory markdown between each step:
 - `link_type="dedupe_only"` for single-dataset deduplication
 - `EmailComparison` available for email fields (better than `ExactMatch`)
 
-## Open Questions for Exploration
-- How do different string similarity metrics (Levenshtein vs Jaro-Winkler vs Jaccard) affect results?
-- What's the optimal match probability threshold for this dataset?
-- How do blocking strategies trade off recall vs computational cost?
-- Would fuzzy/phonetic blocking help catch more matches?
-- How does performance change with the `historical_50k` dataset (50K records)?
+## Notebooks Created
+- **01**: Full pipeline (fake_1000) — ER concepts, Fellegi-Sunter, blocking, training, prediction, clustering, evaluation
+- **02**: Comparison functions — JaroWinkler vs Levenshtein vs Damerau, specialized comparisons, accuracy impact
+- **03**: Blocking strategies — rule types, recall measurement, derived SQL blocking, strategy comparison
+- **04**: Scaling up — historical_50k (50K records), blocking at scale, performance tips
+- **05**: Linking datasets — link_only vs link_and_dedupe vs dedupe_only
+
+## Key Learnings
+- `retain_intermediate_calculation_columns=True` required in SettingsCreator for waterfall charts
+- Blocking analysis is a standalone function in Splink 4, not a Linker method
+- `link_type="dedupe_only"` for single-dataset deduplication
+- `EmailComparison` available for email fields (better than `ExactMatch`)
+- Clustering output passes through all original columns — use `rename` not `merge` for evaluation
+- `fix_u_probabilities=False` in EM for more accurate estimates on larger datasets
+- macOS Python 3.13 requires SSL certificate install for dataset downloads
+
+## Open Questions for Further Exploration
+- How does `NameComparison` (phonetic matching) compare to `JaroWinklerAtThresholds` for historical names?
+- What's the impact of term frequency adjustments on common vs rare values?
+- How do graph metrics (`linker.clustering.compute_graph_metrics()`) help diagnose clustering quality?
+- Could deterministic linking (`linker.inference.deterministic_link()`) be useful as a pre-pass?
