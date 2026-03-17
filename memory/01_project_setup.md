@@ -1,26 +1,39 @@
 # Project Setup Context
 
-**Date**: 2026-03-15
+**Date**: 2026-03-16 (updated)
 
-## Initial Setup
+## Environment
 - Python 3.13.7, Splink 4.0.16, DuckDB 1.5.0, Pandas 3.0.1
 - Virtual environment at `.venv/`
-- First notebook (`01_getting_started.ipynb`) covers the full Splink pipeline end-to-end
+- macOS requires SSL certificate install for Splink dataset downloads (`/Applications/Python\ 3.13/Install\ Certificates.command`)
 
-## Sample Data Design
-- 10 "clean" records in dataset A, 15 records in dataset B with intentional errors
-- Error types included: typos (Jon/John, Garcea/Garcia), nicknames (Mike/Michael, Jenny/Jennifer), missing values, abbreviations (NYC/New York, LA/Los Angeles), transposed digits in dates
-- 3 records in dataset B are completely new people (no match in A)
-- 2 records in dataset B are second duplicates of existing A records (John Smith, Sarah Jones, Robert Johnson)
+## Dataset
+- Using Splink's built-in `fake_1000`: 1,000 records, ~250 unique entities
+- Has ground truth `cluster` column for evaluation
+- Records include realistic typos, missing values, nicknames, abbreviations
 
-## Model Configuration Choices
-- Jaro-Winkler for name fields (good for typos/character-level edits)
-- DateOfBirthComparison for DOB (handles date-specific patterns)
-- ExactMatch for city and email (simple starting point — could upgrade to fuzzy later)
-- Four blocking rules for prediction: first_name, surname, dob, email
+## Notebook 01: Entity Resolution with Splink
+Covers the full pipeline with explanatory markdown between each step:
+1. What entity resolution is and why it's hard
+2. Fellegi-Sunter model (m/u probabilities, match weights)
+3. Data exploration
+4. Blocking — strategy comparison with pair counts
+5. Comparisons — configuring similarity functions
+6. Training — prior, u estimation, EM
+7. Model inspection (match weights, m/u charts)
+8. Prediction with waterfall charts
+9. Clustering — connected components, threshold tradeoffs
+10. Evaluation against ground truth (purity, splits, merges)
+
+## Key Learnings
+- `retain_intermediate_calculation_columns=True` required in SettingsCreator for waterfall charts
+- Blocking analysis is a standalone function in Splink 4, not a Linker method
+- `link_type="dedupe_only"` for single-dataset deduplication
+- `EmailComparison` available for email fields (better than `ExactMatch`)
 
 ## Open Questions for Exploration
 - How do different string similarity metrics (Levenshtein vs Jaro-Winkler vs Jaccard) affect results?
-- What's the optimal match probability threshold for clustering with this data?
+- What's the optimal match probability threshold for this dataset?
 - How do blocking strategies trade off recall vs computational cost?
-- Would fuzzy blocking (e.g., phonetic codes, first-N-characters) help catch more matches?
+- Would fuzzy/phonetic blocking help catch more matches?
+- How does performance change with the `historical_50k` dataset (50K records)?
