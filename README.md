@@ -10,6 +10,17 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
+### macOS SSL fix (required for downloading Splink datasets)
+
+Python on macOS doesn't ship with SSL certificates. Splink's built-in datasets (e.g., `fake_1000`) are downloaded from GitHub and will fail without them:
+
+```bash
+# Run the certificate installer that ships with Python
+/Applications/Python\ 3.13/Install\ Certificates.command
+```
+
+Adjust the version number (`3.13`) to match your Python installation.
+
 ## Notebooks
 
 | Notebook | Topics |

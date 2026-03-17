@@ -47,9 +47,41 @@ clusters = linker.clustering.cluster_pairwise_predictions_at_threshold(results, 
 
 ### Blocking Strategy Guidelines
 1. **Multiple rules > one perfect rule** — use several blocking rules to compensate for typos in any single field
-2. **Check pair counts** — use `linker.cumulative_comparisons_from_blocking_rules_records()` before committing to a strategy
+2. **Check pair counts** — use the standalone function before committing to a strategy:
+   ```python
+   from splink.internals.blocking_analysis import cumulative_comparisons_to_be_scored_from_blocking_rules_data
+   ```
 3. **Diminishing returns** — each additional rule adds fewer new pairs; stop when marginal gain is small
 4. **Never block on columns you're comparing fuzzily** as your only blocking rule — you'll miss the very matches fuzzy comparison is meant to catch
+
+### Additional Comparisons Available
+```python
+cl.EmailComparison("email")                      # Compares username and domain separately
+cl.NameComparison("first_name")                   # Jaro-Winkler + dmeta phonetic
+cl.DamerauLevenshteinAtThresholds("col", [1, 2])  # Handles transpositions
+cl.JaccardAtThresholds("col", [0.9, 0.7])         # Token overlap for longer text
+cl.DistanceInKMAtThresholds("lat", "lng", [1, 5]) # Geographic distance
+```
+
+### Built-in Datasets
+```python
+from splink import splink_datasets
+splink_datasets.fake_1000      # 1,000 records, ~250 entities (good for learning)
+splink_datasets.historical_50k # 50,000 records, ~5,000 entities (realistic scale)
+splink_datasets.febrl3          # 5,000 records, 2,000 entities (addresses)
+```
+Note: These are downloaded from GitHub. macOS requires SSL certificates installed — see README.
+
+### Visualisations
+```python
+linker.visualisations.match_weights_chart()              # Column importance
+linker.visualisations.m_u_parameters_chart()              # Raw m/u probabilities
+linker.visualisations.match_weights_histogram(results)    # Score distribution
+linker.visualisations.waterfall_chart(records)            # Per-pair score breakdown
+linker.visualisations.comparison_viewer_dashboard(results) # Interactive pair inspector
+linker.visualisations.cluster_studio_dashboard(...)        # Interactive cluster viewer
+```
+The waterfall chart requires `retain_intermediate_calculation_columns=True` and `retain_matching_columns=True` in `SettingsCreator`.
 
 ### Common Pitfalls
 - Forgetting to set `input_is_string=True` on date comparisons when dates are strings
@@ -57,6 +89,8 @@ clusters = linker.clustering.cluster_pairwise_predictions_at_threshold(results, 
 - Using too-loose blocking that creates millions of pairs (slow, OOM)
 - Not training with multiple blocking rules — each EM pass only estimates parameters for non-blocked columns
 - Setting match probability threshold too low for clustering (creates mega-clusters)
+- Waterfall chart fails without `retain_intermediate_calculation_columns=True` in settings
+- `splink_datasets` downloads fail on macOS without SSL certificates installed
 
 ## Working Conventions
 
