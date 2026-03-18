@@ -21,6 +21,19 @@ Python on macOS doesn't ship with SSL certificates. Splink's built-in datasets (
 
 Adjust the version number (`3.13`) to match your Python installation.
 
+## Running Notebooks
+
+```bash
+source .venv/bin/activate
+jupyter notebook
+```
+
+Or open a specific notebook directly:
+
+```bash
+source .venv/bin/activate && jupyter notebook 01_getting_started.ipynb
+```
+
 ## Notebooks
 
 | Notebook | Topics |

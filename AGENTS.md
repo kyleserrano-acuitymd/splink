@@ -91,6 +91,7 @@ The waterfall chart requires `retain_intermediate_calculation_columns=True` and 
 - Setting match probability threshold too low for clustering (creates mega-clusters)
 - Waterfall chart fails without `retain_intermediate_calculation_columns=True` in settings
 - `splink_datasets` downloads fail on macOS without SSL certificates installed
+- **Altair/Decimal bug**: Splink's `match_weights_histogram` puts `Decimal` values from DuckDB into the chart spec, which Altair's JSON serializer can't handle. Use the `fix_chart_decimals()` helper defined in `02_comparison_functions.ipynb` to convert them. Pinned to altair 5.x (6.x has the same issue).
 
 ## Working Conventions
 
