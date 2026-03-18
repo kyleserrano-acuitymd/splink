@@ -1,4 +1,4 @@
-altair==6.0.0
+altair==5.5.0
 anyio==4.12.1
 appnope==0.1.4
 argon2-cffi==25.1.0
@@ -32,6 +32,7 @@ ipython_pygments_lexers==1.1.1
 ipywidgets==8.1.8
 isoduration==20.11.0
 jedi==0.19.2
+jellyfish==1.2.1
 Jinja2==3.1.6
 json5==0.13.0
 jsonpointer==3.0.0
@@ -66,6 +67,7 @@ pandas==3.0.1
 pandocfilters==1.5.1
 parso==0.8.6
 pexpect==4.9.0
+phonetics==1.0.5
 platformdirs==4.9.4
 prometheus_client==0.24.1
 prompt_toolkit==3.0.52
