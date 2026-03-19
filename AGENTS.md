@@ -47,12 +47,31 @@ clusters = linker.clustering.cluster_pairwise_predictions_at_threshold(results, 
 
 ### Blocking Strategy Guidelines
 1. **Multiple rules > one perfect rule** — use several blocking rules to compensate for typos in any single field
-2. **Check pair counts** — use the standalone function before committing to a strategy:
+2. **Check pair counts** — use the public blocking analysis module:
    ```python
-   from splink.internals.blocking_analysis import cumulative_comparisons_to_be_scored_from_blocking_rules_data
+   from splink.blocking_analysis import (
+       cumulative_comparisons_to_be_scored_from_blocking_rules_data,
+       count_comparisons_from_blocking_rule,
+       n_largest_blocks,
+   )
+   # All functions require keyword arguments (table_or_tables=, blocking_rules=, db_api=, link_type=)
+   # The returned DataFrame uses 'cumulative_rows' (not 'cumulative_comparisons')
    ```
-3. **Diminishing returns** — each additional rule adds fewer new pairs; stop when marginal gain is small
-4. **Never block on columns you're comparing fuzzily** as your only blocking rule — you'll miss the very matches fuzzy comparison is meant to catch
+3. **Derived/custom blocking rules** — three approaches, all public API:
+   ```python
+   # SQL expressions in block_on()
+   block_on("substr(surname, 1, 3)")
+
+   # ColumnExpression for dialect-agnostic transforms
+   from splink import ColumnExpression
+   block_on(ColumnExpression("dob").substr(1, 4))
+
+   # CustomRule for full SQL join conditions
+   from splink.blocking_rule_library import CustomRule
+   CustomRule("split_part(l.email, '@', 1) = split_part(r.email, '@', 1)")
+   ```
+4. **Diminishing returns** — each additional rule adds fewer new pairs; stop when marginal gain is small
+5. **Never block on columns you're comparing fuzzily** as your only blocking rule — you'll miss the very matches fuzzy comparison is meant to catch
 
 ### Additional Comparisons Available
 ```python
@@ -91,6 +110,7 @@ The waterfall chart requires `retain_intermediate_calculation_columns=True` and 
 - Setting match probability threshold too low for clustering (creates mega-clusters)
 - Waterfall chart fails without `retain_intermediate_calculation_columns=True` in settings
 - `splink_datasets` downloads fail on macOS without SSL certificates installed
+- **Always use public API imports** — `splink.blocking_analysis`, `splink.blocking_rule_library`, not `splink.internals.*`. Internal APIs can break between minor versions and won't appear in docs.
 - **Altair/Decimal bug**: Splink's `match_weights_histogram` puts `Decimal` values from DuckDB into the chart spec, which Altair's JSON serializer can't handle. Use the `fix_chart_decimals()` helper defined in `02_comparison_functions.ipynb` to convert them. Pinned to altair 5.x (6.x has the same issue).
 
 ## Working Conventions
@@ -113,7 +133,7 @@ eval_df = clusters_df.merge(df[['unique_id', 'cluster']], on='unique_id')
 ### Training Tips
 - Use `fix_u_probabilities=False` in EM for more accurate estimates when the dataset is large enough
 - Use `max_pairs=1e8` for u estimation on larger datasets for better coverage
-- For custom SQL-based blocking: `from splink import BlockingRule`
+- For custom SQL-based blocking: use `block_on("sql_expr")`, `CustomRule`, or `ColumnExpression` (see Blocking Strategy Guidelines above)
 
 ## Notebook Inventory
 
